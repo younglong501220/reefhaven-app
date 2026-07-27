@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="zh-TW" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ReefHaven - 夢幻珊瑚礁海水魚水族缸 App</title>
+
+  <!-- PWA Theme Meta -->
+  <meta name="theme-color" content="#0284c7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            reefDark: '#020617',
+            reefOcean: '#0369a1',
+            reefCyan: '#06b6d4',
+            reefRoyal: '#1d4ed8',
+            reefCoral: '#f97316',
+            reefPurple: '#9333ea',
+            reefGold: '#eab308'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #020617;
+      color: #f8fafc;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+      box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8);
+    }
+
+    .glass-tag {
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(2, 6, 23, 0.9);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #0284c7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 bg-slate-950 text-slate-100 select-none">
+
+  <!-- Mobile Container Wrapper -->
+  <div class="w-full max-w-md h-[100vh] sm:h-[880px] sm:rounded-[40px] border-0 sm:border-8 sm:border-slate-800 bg-reefDark shadow-2xl overflow-hidden flex flex-col relative">
+
+    <!-- Top Mobile Status Bar -->
+    <div class="w-full px-5 pt-3 pb-2 flex justify-between items-center text-xs font-medium text-cyan-200 z-30 bg-black/80 backdrop-blur-md border-b border-cyan-950/40">
+      <span id="liveTime">14:30</span>
+      <span class="text-[10px] font-semibold text-cyan-300 bg-cyan-950/90 px-2.5 py-0.5 rounded-full border border-cyan-500/40 shadow-sm">
+        製作人: Young-Long WU
+      </span>
+      <div class="flex items-center gap-1">
+        <span class="text-[9px] bg-slate-900 text-sky-400 px-1.5 py-0.5 rounded border border-sky-800/60 font-mono">REEF HAVEN v3.0</span>
+      </div>
+    </div>
+
+    <!-- App Header -->
+    <header class="px-5 py-2.5 flex justify-between items-center bg-slate-900/60 z-20 border-b border-sky-900/30">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-600 via-blue-500 to-indigo-500 p-0.5 shadow-lg shadow-cyan-950/80">
+          <div class="w-full h-full bg-reefDark rounded-[10px] flex items-center justify-center">
+            <span class="text-base">🐠</span>
+          </div>
+        </div>
+        <div>
+          <h1 class="text-sm font-bold bg-gradient-to-r from-cyan-300 via-sky-200 to-indigo-300 bg-clip-text text-transparent">
+            ReefHaven 珊瑚礁海水缸
+          </h1>
+          <p class="text-[10px] text-sky-400">極致奢華熱帶魚生態水族 App</p>
+        </div>
+      </div>
+
+      <!-- Ocean Ambience Sound Toggle -->
+      <button id="audioBtn" onclick="toggleReefAudio()" class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs shadow-lg shadow-sky-950/50 transition flex items-center gap-1.5 active:scale-95">
+        <span id="audioIcon">🌊</span>
+        <span id="audioText">水聲靜心</span>
+      </button>
+    </header>
+
+    <!-- Main Content Tabs Area -->
+    <main class="flex-1 overflow-y-auto relative bg-reefDark pb-20">
+
+      <!-- TAB 1: REEF TANK SIMULATION -->
+      <section id="tab-tank" class="tab-content block relative">
+        <!-- Interactive Canvas Tank Frame -->
+        <div id="canvasContainer" class="relative w-full h-[380px] bg-gradient-to-b from-sky-900 via-slate-950 to-black overflow-hidden border-b border-sky-900/30 cursor-pointer">
+          <canvas id="reefCanvas" class="w-full h-full"></canvas>
+
+          <!-- Floating Info Overlays -->
+          <div class="absolute top-3 left-3 flex flex-col gap-1.5 pointer-events-none z-10">
+            <div class="glass-tag px-2.5 py-1 rounded-lg flex items-center gap-2 text-[11px] text-sky-100">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+              <span>海水魚數量: <strong id="fishCountText" class="text-amber-300 font-mono">5 尾 (經典夢幻物種)</strong></span>
+            </div>
+            <div class="glass-tag px-2.5 py-1 rounded-lg flex items-center gap-2 text-[11px] text-sky-100">
+              <span>🪸 光照模式: <strong id="lightModeText" class="text-sky-300 font-mono">12000K 全光譜白天</strong></span>
+            </div>
+          </div>
+
+          <div class="absolute bottom-3 left-3 right-3 flex justify-between items-center pointer-events-none z-10">
+            <span class="text-[10px] text-sky-200/90 bg-black/80 px-2.5 py-1 rounded-lg border border-sky-900/60 backdrop-blur-md">
+              👇 點擊水面產生波紋 / 按「投餵」餵食 Mysis 蝦肉
+            </span>
+          </div>
+        </div>
+
+        <!-- Controls Section -->
+        <div class="p-4 space-y-3">
+
+          <!-- Light Mode Selector -->
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-sky-300 flex items-center gap-1">
+              <span>💡</span> 智慧 LED 光學頻譜控制 (Spectrum Control)
+            </label>
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="setLightSpectrum('day')" id="light-day" class="light-btn glass-panel py-2 rounded-xl text-xs text-sky-200 border-sky-400 font-medium active:scale-95 transition">
+                ☀️ 12000K 日光
+              </button>
+              <button onclick="setLightSpectrum('actinic')" id="light-actinic" class="light-btn glass-panel py-2 rounded-xl text-xs text-slate-400 hover:text-sky-200 transition">
+                🌌 450nm 藍紫光
+              </button>
+              <button onclick="setLightSpectrum('sunset')" id="light-sunset" class="light-btn glass-panel py-2 rounded-xl text-xs text-slate-400 hover:text-sky-200 transition">
+                🌅 珊瑚夕照
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Action Buttons -->
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <button onclick="feedMysis()" class="glass-panel py-2.5 px-3 rounded-2xl flex items-center justify-center gap-2 hover:bg-sky-900/40 border-sky-500/40 text-sky-200 active:scale-95 transition">
+              <span class="text-xl">🦐</span>
+              <div class="text-left">
+                <div class="text-xs font-bold text-amber-300">投擲冷凍豐年蝦</div>
+                <div class="text-[9px] text-sky-300/80">引發珊瑚魚爭先搶食</div>
+              </div>
+            </button>
+
+            <button onclick="toggleWavemaker()" id="waveBtn" class="glass-panel py-2.5 px-3 rounded-2xl flex items-center justify-center gap-2 hover:bg-indigo-900/40 border-indigo-500/40 text-indigo-200 active:scale-95 transition">
+              <span class="text-xl">🌀</span>
+              <div class="text-left">
+                <div class="text-xs font-bold text-cyan-300" id="waveBtnTitle">開啟造浪造流</div>
+                <div class="text-[9px] text-indigo-300/80" id="waveBtnSub">模擬大堡灘水流</div>
+              </div>
+            </button>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 2: WATER CHEMISTRY (三大元素與鹽度) -->
+      <section id="tab-chem" class="tab-content hidden p-4 space-y-4">
+        <h2 class="text-sm font-bold text-sky-300 flex items-center gap-1.5">
+          <span class="text-base">🧪</span> 海水缸三大元素與化驗數據 Monitor
+        </h2>
+
+        <!-- Salinity & Temp Card -->
+        <div class="glass-panel p-4 rounded-2xl space-y-3 border-sky-500/40">
+          <div class="flex justify-between items-center">
+            <div>
+              <span class="text-xs text-sky-400 font-mono uppercase tracking-wider">Water Parameters</span>
+              <h3 class="text-base font-bold text-slate-100">SPS/LPS 珊瑚水質監測</h3>
+            </div>
+            <span class="bg-emerald-950 text-emerald-300 border border-emerald-500/50 px-2.5 py-1 rounded-full text-xs font-bold">
+              🟢 極致理想 Optimal
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <div class="bg-black/40 p-3 rounded-xl border border-sky-900/40">
+              <div class="text-[10px] text-sky-300">鹽度 (Salinity)</div>
+              <div class="text-xl font-bold font-mono text-cyan-300">1.025 <span class="text-xs text-slate-400">SG</span></div>
+              <div class="text-[9px] text-sky-400/70 mt-0.5">35.0 ppt 屈折計校準</div>
+            </div>
+
+            <div class="bg-black/40 p-3 rounded-xl border border-sky-900/40">
+              <div class="text-[10px] text-sky-300">水溫 (Water Temp)</div>
+              <div class="text-xl font-bold font-mono text-amber-300">25.5 <span class="text-xs text-slate-400">°C</span></div>
+              <div class="text-[9px] text-amber-400/70 mt-0.5">鈦金屬加熱棒運作中</div>
+            </div>
+          </div>
+
+          <!-- Big Three Elements: Ca, Mg, KH -->
+          <div class="space-y-2.5 pt-2">
+            <div class="bg-black/30 p-3 rounded-xl border border-slate-800 space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300">鈣 (Calcium - Ca)</span>
+                <span class="text-cyan-300 font-bold font-mono">425 ppm <span class="text-[10px] text-emerald-400">(420-440)</span></span>
+              </div>
+              <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-blue-500 to-cyan-400 h-full w-[85%]"></div>
+              </div>
+            </div>
+
+            <div class="bg-black/30 p-3 rounded-xl border border-slate-800 space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300">鎂 (Magnesium - Mg)</span>
+                <span class="text-indigo-300 font-bold font-mono">1350 ppm <span class="text-[10px] text-emerald-400">(1300-1400)</span></span>
+              </div>
+              <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-indigo-500 to-purple-400 h-full w-[90%]"></div>
+              </div>
+            </div>
+
+            <div class="bg-black/30 p-3 rounded-xl border border-slate-800 space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="text-slate-300">KH 碳酸鹽鹼度</span>
+                <span class="text-amber-300 font-bold font-mono">8.4 dKH <span class="text-[10px] text-emerald-400">(8.0-9.0)</span></span>
+              </div>
+              <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                <div class="bg-gradient-to-r from-amber-500 to-yellow-300 h-full w-[82%]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nutrient Stats -->
+        <div class="glass-panel p-4 rounded-2xl space-y-2 border-sky-500/40">
+          <h4 class="text-xs font-bold text-sky-300">🦠 營養鹽極低系統 (ULNS)</h4>
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-300 pt-1">
+            <div class="bg-black/40 p-2.5 rounded-lg border border-slate-800">
+              硝酸鹽 NO3: <strong class="text-emerald-300 font-mono">1.2 ppm</strong>
+            </div>
+            <div class="bg-black/40 p-2.5 rounded-lg border border-slate-800">
+              磷酸鹽 PO4: <strong class="text-emerald-300 font-mono">0.02 ppm</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: SMART DEVICES -->
+      <section id="tab-device" class="tab-content hidden p-4 space-y-4">
+        <h2 class="text-sm font-bold text-sky-300 flex items-center gap-1.5">
+          <span class="text-base">⚡</span> 海水設備智慧控制中心
+        </h2>
+
+        <!-- Skimmer Card -->
+        <div class="glass-panel p-4 rounded-2xl space-y-3 border-sky-500/40">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">🫧</span>
+              <div>
+                <h3 class="text-xs font-bold text-slate-100">針葉蛋白除油器 (Protein Skimmer)</h3>
+                <span class="text-[10px] text-sky-400">高效去除有機廢物與氨氮</span>
+              </div>
+            </div>
+            <button onclick="toggleSkimmer()" id="skimmerToggle" class="bg-emerald-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition active:scale-95">
+              已開啟 (RUN)
+            </button>
+          </div>
+          <div class="text-[11px] text-slate-300 leading-relaxed bg-black/30 p-2.5 rounded-xl border border-slate-800">
+            風量調節: <strong>850 L/h</strong> | 廢水收集杯容量: <strong class="text-amber-300">65% (建議清空)</strong>
+          </div>
+        </div>
+
+        <!-- Dosing Pump -->
+        <div class="glass-panel p-4 rounded-2xl space-y-3 border-sky-500/40">
+          <div class="flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="text-2xl">💉</span>
+              <div>
+                <h3 class="text-xs font-bold text-slate-100">4通道智慧自動滴定泵</h3>
+                <span class="text-[10px] text-sky-400">Auto Dosing System</span>
+              </div>
+            </div>
+            <span class="text-xs font-mono bg-sky-950 text-sky-300 px-2 py-0.5 rounded border border-sky-700">24H 補充中</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+            <div class="bg-black/30 p-2 rounded-lg border border-slate-800">Ca 溶液: <strong>12 ml/日</strong></div>
+            <div class="bg-black/30 p-2 rounded-lg border border-slate-800">KH 溶液: <strong>25 ml/日</strong></div>
+            <div class="bg-black/30 p-2 rounded-lg border border-slate-800">Mg 溶液: <strong>5 ml/日</strong></div>
+            <div class="bg-black/30 p-2 rounded-lg border border-slate-800">微量元素: <strong>2 ml/日</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: FISH & CORAL CODEX -->
+      <section id="tab-codex" class="tab-content hidden p-4 space-y-3">
+        <h2 class="text-sm font-bold text-sky-300 flex items-center gap-1.5">
+          <span class="text-base">📖</span> 珊瑚礁海水魚與軟體圖鑑
+        </h2>
+
+        <div class="space-y-2.5">
+          <!-- Clownfish -->
+          <div class="glass-panel p-3.5 rounded-2xl flex gap-3 items-center border-sky-500/40">
+            <div class="w-12 h-12 rounded-xl bg-orange-950 flex items-center justify-center text-2xl border border-orange-600/60 shrink-0">
+              🐠
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-orange-200">公子小丑魚 (Ocellaris Clownfish)</span>
+                <span class="text-[9px] bg-orange-950 text-orange-300 px-1.5 py-0.5 rounded border border-orange-800">海葵共生</span>
+              </div>
+              <p class="text-[10px] text-sky-300/80 leading-relaxed">
+                亮橘色體表擁有 3 道鮮明黑邊白條紋，性情溫和，極度依戀公主海葵與地毯海葵。
+              </p>
+            </div>
+          </div>
+
+          <!-- Blue Tang -->
+          <div class="glass-panel p-3.5 rounded-2xl flex gap-3 items-center border-sky-500/40">
+            <div class="w-12 h-12 rounded-xl bg-blue-950 flex items-center justify-center text-2xl border border-blue-600/60 shrink-0">
+              🐟
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-blue-200">藍倒吊 / 多莉 (Regal Blue Tang)</span>
+                <span class="text-[9px] bg-blue-950 text-blue-300 px-1.5 py-0.5 rounded border border-blue-800">寶藍調色盤</span>
+              </div>
+              <p class="text-[10px] text-sky-300/80 leading-relaxed">
+                皇家寶藍色體色配上亮黃尾鰭與黑斑，喜歡活石縫隙棲息，需補充海苔等藻類。
+              </p>
+            </div>
+          </div>
+
+          <!-- Yellow Tang -->
+          <div class="glass-panel p-3.5 rounded-2xl flex gap-3 items-center border-sky-500/40">
+            <div class="w-12 h-12 rounded-xl bg-yellow-950 flex items-center justify-center text-2xl border border-yellow-600/60 shrink-0">
+              🟡
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-yellow-200">黃三角倒吊 (Yellow Tang)</span>
+                <span class="text-[9px] bg-yellow-950 text-yellow-300 px-1.5 py-0.5 rounded border border-yellow-800">夏威夷名品</span>
+              </div>
+              <p class="text-[10px] text-sky-300/80 leading-relaxed">
+                全體呈純淨檸檬黃，尾柄有白色手術刀狀棘刺，為海水缸中啄食絲狀藻的最佳幫手。
+              </p>
+            </div>
+          </div>
+
+          <!-- Flame Angelfish -->
+          <div class="glass-panel p-3.5 rounded-2xl flex gap-3 items-center border-sky-500/40">
+            <div class="w-12 h-12 rounded-xl bg-rose-950 flex items-center justify-center text-2xl border border-rose-600/60 shrink-0">
+              🔥
+            </div>
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-rose-200">火焰神仙 (Flame Angelfish)</span>
+                <span class="text-[9px] bg-rose-950 text-rose-300 px-1.5 py-0.5 rounded border border-rose-800">小型神仙</span>
+              </div>
+              <p class="text-[10px] text-sky-300/80 leading-relaxed">
+                火紅漸層體色配有黑垂直條紋，尾鰭邊緣帶著霓虹藍光澤，是海水水族界的耀眼明星。
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="absolute bottom-0 left-0 right-0 h-16 bg-black/90 backdrop-blur-xl border-t border-sky-900/60 flex justify-around items-center z-30 px-2">
+      <button onclick="switchTab('tank')" id="nav-tank" class="nav-btn flex flex-col items-center gap-1 text-sky-400">
+        <span class="text-[18px]">🐠</span>
+        <span class="text-[10px] font-medium">夢幻水族</span>
+      </button>
+      <button onclick="switchTab('chem')" id="nav-chem" class="nav-btn flex flex-col items-center gap-1 text-slate-500">
+        <span class="text-[18px]">🧪</span>
+        <span class="text-[10px] font-medium">水質化驗</span>
+      </button>
+      <button onclick="switchTab('device')" id="nav-device" class="nav-btn flex flex-col items-center gap-1 text-slate-500">
+        <span class="text-[18px]">⚡</span>
+        <span class="text-[10px] font-medium">智慧設備</span>
+      </button>
+      <button onclick="switchTab('codex')" id="nav-codex" class="nav-btn flex flex-col items-center gap-1 text-slate-500">
+        <span class="text-[18px]">📖</span>
+        <span class="text-[10px] font-medium">海水圖鑑</span>
+      </button>
+    </nav>
+  </div>
+
+  <script>
+    // Live Time Clock
+    function updateLiveTime() {
+      const now = new Date();
+      const hrs = String(now.getHours()).padStart(2, '0');
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const liveEl = document.getElementById('liveTime');
+      if (liveEl) liveEl.innerText = `${hrs}:${mins}`;
+    }
+    setInterval(updateLiveTime, 1000);
+
+    // Tab Switcher
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById('tab-' + tab).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-sky-400');
+        btn.classList.add('text-slate-500');
+      });
+      document.getElementById('nav-' + tab).classList.remove('text-slate-500');
+      document.getElementById('nav-' + tab).classList.add('text-sky-400');
+    }
+
+    // Canvas Engine Variables
+    let canvas, ctx;
+    let canvasWidth, canvasHeight;
+    let fishList = [];
+    let foodList = [];
+    let bubbleList = [];
+    let ripples = [];
+    let lightMode = 'day'; // 'day', 'actinic', 'sunset'
+    let isWavemakerOn = true;
+    let isSkimmerOn = true;
+
+    // Audio Synthesizer
+    let audioCtx = null;
+    let isReefAudioPlaying = false;
+
+    // Saltwater Fish Base Class
+    class SaltwaterFish {
+      constructor(x, y, species) {
+        this.x = x;
+        this.y = y;
+        this.species = species; // 'clown', 'bluetang', 'yellowtang', 'flameangel', 'royalgramma'
+        this.vx = (Math.random() - 0.5) * 1.5;
+        this.vy = (Math.random() - 0.5) * 1.0;
+        this.maxSpeed = 1.8;
+        this.size = 28 + Math.random() * 8;
+        this.swayPhase = Math.random() * Math.PI * 2;
+
+        // Kinematic tail chain
+        this.spine = [
+          {x: x, y: y},
+          {x: x - 10, y: y},
+          {x: x - 20, y: y},
+          {x: x - 28, y: y}
+        ];
+      }
+
+      update(time) {
+        // Wavemaker current push effect
+        if (isWavemakerOn) {
+          this.vx += Math.sin(time * 0.002 + this.y * 0.01) * 0.03;
+        }
+
+        // Seek food pellets
+        if (foodList.length > 0) {
+          let target = foodList[0];
+          let dx = target.x - this.x;
+          let dy = target.y - this.y;
+          let dist = Math.hypot(dx, dy);
+          if (dist > 0 && dist < 220) {
+            this.vx += (dx / dist) * 0.08;
+            this.vy += (dy / dist) * 0.08;
+          }
+        }
+
+        // Speed limit
+        let speed = Math.hypot(this.vx, this.vy);
+        if (speed > this.maxSpeed) {
+          this.vx = (this.vx / speed) * this.maxSpeed;
+          this.vy = (this.vy / speed) * this.maxSpeed;
+        }
+
+        // Boundary avoid
+        let margin = 35;
+        if (this.x < margin) this.vx += 0.12;
+        if (this.x > canvasWidth - margin) this.vx -= 0.12;
+        if (this.y < margin + 20) this.vy += 0.12;
+        if (this.y > canvasHeight - margin - 50) this.vy -= 0.12;
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        // Spine alignment
+        this.spine[0].x = this.x;
+        this.spine[0].y = this.y;
+        for (let i = 1; i < this.spine.length; i++) {
+          let prev = this.spine[i - 1];
+          let curr = this.spine[i];
+          let dx = curr.x - prev.x;
+          let dy = curr.y - prev.y;
+          let dist = Math.hypot(dx, dy);
+          if (dist > 0) {
+            let segLen = 8;
+            curr.x = prev.x + (dx / dist) * segLen;
+            curr.y = prev.y + (dy / dist) * segLen;
+          }
+        }
+      }
+
+      draw(ctx, time) {
+        ctx.save();
+
+        let head = this.spine[0];
+        let p2 = this.spine[1];
+        let angle = Math.atan2(head.y - p2.y, head.x - p2.x);
+
+        ctx.translate(head.x, head.y);
+        ctx.rotate(angle);
+
+        let tailSway = Math.sin(time * 0.008 + this.swayPhase) * 4;
+
+        if (this.species === 'clown') {
+          // 🐠 Clownfish (公子小丑魚 - Bright orange with white bars)
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 18, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // White stripes with dark outlines
+          ctx.fillStyle = '#ffffff';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 1;
+
+          ctx.beginPath();
+          ctx.rect(3, -9, 4, 18);
+          ctx.rect(-5, -8, 4, 16);
+          ctx.rect(-13, -5, 3, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // Tail fin
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(-24, -7 + tailSway);
+          ctx.lineTo(-24, 7 + tailSway);
+          ctx.closePath();
+          ctx.fill();
+
+          // Eye
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(10, -3, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (this.species === 'bluetang') {
+          // 🐟 Blue Tang (藍倒吊 - Royal blue body, yellow tail, black mark)
+          ctx.fillStyle = '#1d4ed8';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 20, 13, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Palette black mark
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.ellipse(-2, -3, 10, 5, 0.3, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Yellow tail
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.moveTo(-18, 0);
+          ctx.lineTo(-26, -9 + tailSway);
+          ctx.lineTo(-26, 9 + tailSway);
+          ctx.closePath();
+          ctx.fill();
+
+          // Eye
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(12, -4, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(12, -4, 1.2, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (this.species === 'yellowtang') {
+          // 🟡 Yellow Tang (黃三角倒吊 - Pure bright yellow disc)
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath();
+          ctx.ellipse(-2, 0, 17, 16, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Snout
+          ctx.beginPath();
+          ctx.moveTo(12, 0);
+          ctx.lineTo(19, 2);
+          ctx.lineTo(15, 6);
+          ctx.fill();
+
+          // Tail & Scalpel
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(-24, -8 + tailSway);
+          ctx.lineTo(-24, 8 + tailSway);
+          ctx.closePath();
+          ctx.fill();
+
+          // White scalpel spine
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(-15, -1, 4, 2);
+
+          // Eye
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(10, -5, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (this.species === 'flameangel') {
+          // 🔥 Flame Angelfish (火焰神仙 - Red-orange with black stripes & blue fin rim)
+          let grad = ctx.createLinearGradient(-15, 0, 15, 0);
+          grad.addColorStop(0, '#dc2626');
+          grad.addColorStop(0.5, '#f97316');
+          grad.addColorStop(1, '#eab308');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 18, 12, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Black vertical bars
+          ctx.fillStyle = '#111827';
+          ctx.fillRect(-6, -9, 3, 18);
+          ctx.fillRect(-1, -10, 2.5, 20);
+          ctx.fillRect(4, -8, 2, 16);
+
+          // Electric blue fin edge
+          ctx.strokeStyle = '#38bdf8';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(-2, 0, 14, 0.8, 2.2);
+          ctx.stroke();
+
+          // Tail
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(-16, 0);
+          ctx.lineTo(-24, -7 + tailSway);
+          ctx.lineTo(-24, 7 + tailSway);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(11, -3, 2, 0, Math.PI * 2);
+          ctx.fill();
+
+        } else if (this.species === 'royalgramma') {
+          // 💜 Royal Gramma (皇家件 - Electric Violet front, Yellow back)
+          let grad = ctx.createLinearGradient(-15, 0, 15, 0);
+          grad.addColorStop(0, '#eab308');
+          grad.addColorStop(0.4, '#eab308');
+          grad.addColorStop(0.45, '#9333ea');
+          grad.addColorStop(1, '#a855f7');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 19, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Tail
+          ctx.fillStyle = '#eab308';
+          ctx.beginPath();
+          ctx.moveTo(-17, 0);
+          ctx.lineTo(-23, -6 + tailSway);
+          ctx.lineTo(-23, 6 + tailSway);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = '#000000';
+          ctx.beginPath();
+          ctx.arc(11, -2, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // Canvas Render Loop
+    function render(time) {
+      // 1. Tank Background Lighting Gradient
+      if (lightMode === 'day') {
+        let grad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+        grad.addColorStop(0, '#0284c7');
+        grad.addColorStop(0.4, '#0369a1');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+      } else if (lightMode === 'actinic') {
+        let grad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+        grad.addColorStop(0, '#312e81');
+        grad.addColorStop(0.5, '#1e1b4b');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+      } else if (lightMode === 'sunset') {
+        let grad = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+        grad.addColorStop(0, '#9a3412');
+        grad.addColorStop(0.5, '#1e293b');
+        grad.addColorStop(1, '#020617');
+        ctx.fillStyle = grad;
+      }
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      // 2. Animated Caustics Sunlight Rays
+      ctx.save();
+      ctx.globalAlpha = lightMode === 'actinic' ? 0.08 : 0.18;
+      ctx.fillStyle = lightMode === 'actinic' ? '#a855f7' : '#ffffff';
+      for (let i = 0; i < 5; i++) {
+        let rayX = (canvasWidth * 0.2 * i) + Math.sin(time * 0.001 + i) * 20;
+        ctx.beginPath();
+        ctx.moveTo(rayX, 0);
+        ctx.lineTo(rayX + 40, canvasHeight);
+        ctx.lineTo(rayX - 10, canvasHeight);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 3. Render Bottom Corals & Anemone (Swaying Math)
+      let coralBaseY = canvasHeight - 15;
+      for (let i = 0; i < 8; i++) {
+        let cx = canvasWidth * 0.12 * (i + 0.8);
+        let sway = Math.sin(time * 0.003 + i) * 8;
+
+        ctx.strokeStyle = lightMode === 'actinic' ? '#4ade80' : '#10b981';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(cx, coralBaseY);
+        ctx.quadraticCurveTo(cx + sway, coralBaseY - 30, cx + sway * 1.5, coralBaseY - 55);
+        ctx.stroke();
+
+        // Coral Fluorescent Tips
+        ctx.fillStyle = lightMode === 'actinic' ? '#f43f5e' : '#f472b6';
+        ctx.beginPath();
+        ctx.arc(cx + sway * 1.5, coralBaseY - 55, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // 4. Render Skimmer Rising Bubbles
+      if (isSkimmerOn && Math.random() < 0.6) {
+        bubbleList.push({
+          x: canvasWidth * 0.85 + (Math.random() - 0.5) * 30,
+          y: canvasHeight - 20,
+          radius: 1 + Math.random() * 2.5,
+          speed: 1.2 + Math.random() * 1.5
+        });
+      }
+
+      bubbleList.forEach((b, index) => {
+        b.y -= b.speed;
+        b.x += Math.sin(time * 0.005 + b.y) * 0.4;
+        ctx.fillStyle = 'rgba(224, 242, 254, 0.6)';
+        ctx.beginPath();
+        ctx.arc(b.x, b.y, b.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (b.y < 0) bubbleList.splice(index, 1);
+      });
+
+      // 5. Render Ripples
+      ripples.forEach((r, index) => {
+        r.radius += 1.2;
+        r.alpha -= 0.02;
+        ctx.strokeStyle = `rgba(56, 189, 248, ${r.alpha})`;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (r.alpha <= 0) ripples.splice(index, 1);
+      });
+
+      // 6. Render Mysis Food Pellets
+      foodList.forEach((f, index) => {
+        f.y += 0.8;
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Check if fish ate the food
+        fishList.forEach(fish => {
+          if (Math.hypot(fish.x - f.x, fish.y - f.y) < 18) {
+            foodList.splice(index, 1);
+          }
+        });
+
+        if (f.y > canvasHeight - 20) foodList.splice(index, 1);
+      });
+
+      // 7. Update & Draw Fish
+      fishList.forEach(fish => {
+        fish.update(time);
+        fish.draw(ctx, time);
+      });
+
+      requestAnimationFrame(render);
+    }
+
+    // Initialize Canvas & App
+    function init() {
+      canvas = document.getElementById('reefCanvas');
+      ctx = canvas.getContext('2d');
+      canvasWidth = canvas.parentElement.clientWidth;
+      canvasHeight = canvas.parentElement.clientHeight;
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+
+      // Spawn 5 Classic Marine Fish
+      const speciesArr = ['clown', 'bluetang', 'yellowtang', 'flameangel', 'royalgramma'];
+      speciesArr.forEach((sp, i) => {
+        fishList.push(new SaltwaterFish(
+          canvasWidth * 0.2 + Math.random() * canvasWidth * 0.6,
+          canvasHeight * 0.2 + Math.random() * canvasHeight * 0.5,
+          sp
+        ));
+      });
+
+      // Touch / Click Canvas
+      canvas.addEventListener('click', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        let clickX = e.clientX - rect.left;
+        let clickY = e.clientY - rect.top;
+        ripples.push({ x: clickX, y: clickY, radius: 2, alpha: 0.9 });
+      });
+
+      updateLiveTime();
+      requestAnimationFrame(render);
+    }
+
+    // Interactive Controls
+    function setLightSpectrum(mode) {
+      lightMode = mode;
+      document.querySelectorAll('.light-btn').forEach(b => {
+        b.classList.remove('border-sky-400', 'text-sky-200');
+        b.classList.add('text-slate-400');
+      });
+      document.getElementById('light-' + mode).classList.add('border-sky-400', 'text-sky-200');
+
+      const textMap = {
+        'day': '12000K 全光譜白天',
+        'actinic': '450nm 深海螢光藍紫光',
+        'sunset': '珊瑚夕照色溫'
+      };
+      document.getElementById('lightModeText').innerText = textMap[mode];
+    }
+
+    function feedMysis() {
+      for (let i = 0; i < 4; i++) {
+        foodList.push({
+          x: canvasWidth * 0.2 + Math.random() * canvasWidth * 0.6,
+          y: 10 + Math.random() * 20
+        });
+      }
+    }
+
+    function toggleWavemaker() {
+      isWavemakerOn = !isWavemakerOn;
+      const title = document.getElementById('waveBtnTitle');
+      const sub = document.getElementById('waveBtnSub');
+      if (isWavemakerOn) {
+        title.innerText = '開啟造浪造流';
+        sub.innerText = '模擬大堡灘水流';
+      } else {
+        title.innerText = '造浪泵已關閉';
+        sub.innerText = '靜止平穩水流';
+      }
+    }
+
+    function toggleSkimmer() {
+      isSkimmerOn = !isSkimmerOn;
+      const btn = document.getElementById('skimmerToggle');
+      if (isSkimmerOn) {
+        btn.innerText = '已開啟 (RUN)';
+        btn.className = 'bg-emerald-600 text-white font-bold text-xs px-3 py-1.5 rounded-xl shadow transition active:scale-95';
+      } else {
+        btn.innerText = '已暫停 (OFF)';
+        btn.className = 'bg-slate-700 text-slate-300 font-bold text-xs px-3 py-1.5 rounded-xl shadow transition active:scale-95';
+      }
+    }
+
+    // Web Audio Synthesizer (Ocean ambient waves & bubbler)
+    function toggleReefAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+
+      isReefAudioPlaying = !isReefAudioPlaying;
+      const text = document.getElementById('audioText');
+
+      if (isReefAudioPlaying) {
+        text.innerText = '靜音';
+        playOceanAmbience();
+      } else {
+        text.innerText = '水聲靜心';
+        if (audioCtx) audioCtx.suspend();
+      }
+    }
+
+    function playOceanAmbience() {
+      if (!audioCtx) return;
+      audioCtx.resume();
+
+      // White Noise Buffer for ocean swell
+      let bufferSize = audioCtx.sampleRate * 2;
+      let buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      let data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      let noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+      noise.loop = true;
+
+      let filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 350;
+
+      let gain = audioCtx.createGain();
+      gain.gain.value = 0.15;
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      noise.start();
+    }
+
+    window.onload = init;
+  </script>
+</body>
+</html>
